@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global CO₂ Emissions by Sector</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        #chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+        }
+        
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .toggle-button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background: #003f5c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            font-family: 'Roboto', sans-serif;
+        }
+        
+        .toggle-button:hover {
+            background: #005580;
+        }
+        
+        .toggle-button.active {
+            background: #ef553b;
+        }
+        
+        .year-slider {
+            width: 80%;
+            max-width: 600px;
+            margin: 10px auto;
+            display: block;
+        }
+        
+        #year-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: #003f5c;
+            font-family: 'Roboto Condensed', sans-serif;
+            margin: 10px 0;
+        }
+        
+        .play-button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background: #003f5c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+            font-family: 'Roboto', sans-serif;
+        }
+        
+        .play-button:hover {
+            background: #005580;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <h1>Global Emissions Tracker</h1>
+            <p>Visualizing the history of our carbon footprint</p>
+        </div>
+    </header>
+
+    <nav class="nav-bar">
+        <div class="nav-container">
+            <a href="../index.html" class="nav-link">Home</a>
+            <a href="co2-emissions.html" class="nav-link">Timeline</a>
+            <a href="top10-emissions.html" class="nav-link">Top 10 Race</a>
+            <a href="world-emissions-map.html" class="nav-link">World Map</a>
+            <a href="cumulative-emissions-treemap.html" class="nav-link">Treemap</a>
+            <a href="emissions-by-sector.html" class="nav-link active">Sectors</a>
+            <a href="per-capita-emissions.html" class="nav-link">Per Capita</a>
+            <a href="gdp-emissions-scatter.html" class="nav-link">Wealth vs CO₂</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <div class="controls">
+            <div id="year-display">1950</div>
+            <button id="play-button" class="play-button"><i class="fas fa-play"></i> Play</button>
+            <input type="range" id="year-slider" class="year-slider" min="0" max="73" value="73" step="1">
+            <div style="margin-top: 15px;">
+                <button id="absolute-btn" class="toggle-button active">Absolute Emissions</button>
+                <button id="percentage-btn" class="toggle-button">Percentage Share</button>
+            </div>
+        </div>
+        
+        <div id="chart-container">
+            <div id="chart"></div>
+        </div>
+        
+        <div class="story-section" style="max-width: 800px; margin: 40px auto; font-family: 'Georgia', serif; font-size: 1.1em; line-height: 1.6; color: #555; text-align: center;">
+            <h3 style="color: #003f5c; font-weight: bold; margin-bottom: 0.5em;">The Engine of History: Coal, Oil, and Gas</h3>
+            <p>
+                The story of modern civilization is, in many ways, the story of combustion. This chart breaks down 
+                <strong>global CO₂ emissions by source</strong>, revealing the shifting fuels that have powered 
+                our world since 1950. Notice the persistent shadow of <strong>Coal</strong>—the oldest fossil fuel 
+                giant that continues to dominate global electricity generation, especially in rapidly industrializing 
+                regions.
+            </p>
+            <p>
+                As you animate through the decades, you'll see the surging shares of <strong>Oil</strong> (driven by 
+                the global transportation revolution) and <strong>Gas</strong> (often touted as a transition fuel). 
+                The steady presence of <strong>Cement</strong> emissions highlights the literal building of our 
+                modern infrastructure. By toggling to "Percentage Share," you can see that while our fuel mix has 
+                diversified, our total reliance on carbon-intensive energy remains the defining challenge of our era.
+            </p>
+        </div>
+
+        <p style="text-align: center; color: #999; font-size: 0.8em; margin-top: 40px;">
+            Data source: Our World in Data (Global CO₂ emissions by sector, 1950-2023).
+        </p>
+    </div>
+
+    <!-- AI Data Assistant -->
+    <div id="chatbot-widget" class="minimized">
+        <div id="chatbot-header">
+            <h3><i class="fas fa-robot"></i> AI Data Assistant</h3>
+            <span id="chatbot-min-btn"><i class="fas fa-minus"></i></span>
+        </div>
+        <div id="chatbot-messages">
+            <div class="message bot-message">
+                Hello! I can explain these sectoral emissions for you. Ask about the **biggest source**, or details on **coal**, **oil**, or **gas**!
+            </div>
+        </div>
+        <div id="chatbot-input-area">
+            <input type="text" id="chatbot-input" placeholder="Ask about sectors...">
+            <button id="chatbot-send"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script src="../js/chatbot.js"></script>
+    <script>
+        const dataByYear = {"1950": {"sectors": {"Coal": 3879.955, "Oil": 1551.783, "Gas": 353.156, "Cement": 66.9, "Flaring": 73.624, "Other": 4.988}, "total": 5930.405999999999}, "1951": {"sectors": {"Coal": 4084.146, "Oil": 1720.176, "Gas": 416.186, "Cement": 75.766, "Flaring": 79.875, "Other": 5.501}, "total": 6381.65}, "1952": {"sectors": {"Coal": 4030.056, "Oil": 1819.094, "Gas": 447.086, "Cement": 80.746, "Flaring": 85.364, "Other": 5.355}, "total": 6467.700999999999}, "1953": {"sectors": {"Coal": 4061.101, "Oil": 1938.059, "Gas": 474.53, "Cement": 89.546, "Flaring": 81.348, "Other": 6.455}, "total": 6651.039}, "1954": {"sectors": {"Coal": 4053.676, "Oil": 2054.232, "Gas": 501.356, "Cement": 97.134, "Flaring": 77.615, "Other": 5.721}, "total": 6789.733999999999}, "1955": {"sectors": {"Coal": 4386.083, "Oil": 2299.538, "Gas": 547.242, "Cement": 107.436, "Flaring": 96.836, "Other": 6.968}, "total": 7444.102999999999}, "1956": {"sectors": {"Coal": 4608.297, "Oil": 2499.033, "Gas": 587.242, "Cement": 116.488, "Flaring": 108.174, "Other": 7.042}, "total": 7926.276000000001}, "1957": {"sectors": {"Coal": 4691.583, "Oil": 2612.05, "Gas": 646.687, "Cement": 122.452, "Flaring": 106.383, "Other": 6.822}, "total": 8185.977}, "1958": {"sectors": {"Coal": 4761.458, "Oil": 2719.235, "Gas": 705.853, "Cement": 129.694, "Flaring": 95.115, "Other": 6.161}, "total": 8417.516}, "1959": {"sectors": {"Coal": 4953.932, "Oil": 2897.693, "Gas": 758.26, "Cement": 145.245, "Flaring": 91.693, "Other": 8.289}, "total": 8855.112000000001}, "1960": {"sectors": {"Coal": 5158.323, "Oil": 3119.97, "Gas": 834.618, "Cement": 157.394, "Flaring": 89.14, "Other": 27.507}, "total": 9386.952}, "1961": {"sectors": {"Coal": 4944.186, "Oil": 3309.097, "Gas": 882.126, "Cement": 164.144, "Flaring": 86.219, "Other": 29.219}, "total": 9414.990999999998}, "1962": {"sectors": {"Coal": 4928.587, "Oil": 3558.261, "Gas": 967.82, "Cement": 176.364, "Flaring": 85.931, "Other": 30.277}, "total": 9747.24}, "1963": {"sectors": {"Coal": 5107.931, "Oil": 3803.658, "Gas": 1046.95, "Cement": 185.981, "Flaring": 90.506, "Other": 31.751}, "total": 10266.777}, "1964": {"sectors": {"Coal": 5213.215, "Oil": 4104.341, "Gas": 1152.992, "Cement": 206.15, "Flaring": 112.792, "Other": 34.98}, "total": 10824.47}, "1965": {"sectors": {"Coal": 5289.088, "Oil": 4409.442, "Gas": 1230.667, "Cement": 216.431, "Flaring": 130.443, "Other": 34.532}, "total": 11310.602999999997}, "1966": {"sectors": {"Coal": 5349.978, "Oil": 4758.873, "Gas": 1339.98, "Cement": 233.008, "Flaring": 144.566, "Other": 36.221}, "total": 11862.625999999998}, "1967": {"sectors": {"Coal": 5261.868, "Oil": 5074.54, "Gas": 1433.099, "Cement": 239.881, "Flaring": 190.783, "Other": 37.2}, "total": 12237.371}, "1968": {"sectors": {"Coal": 5319.659, "Oil": 5528.198, "Gas": 1559.751, "Cement": 255.273, "Flaring": 203.8, "Other": 38.593}, "total": 12905.274}, "1969": {"sectors": {"Coal": 5518.273, "Oil": 5978.462, "Gas": 1708.72, "Cement": 270.599, "Flaring": 244.035, "Other": 41.708}, "total": 13761.797}, "1970": {"sectors": {"Coal": 5698.858, "Oil": 6799.016, "Gas": 1790.936, "Cement": 288.231, "Flaring": 277.747, "Other": 44.35}, "total": 14899.137999999999}, "1971": {"sectors": {"Coal": 5700.055, "Oil": 7201.027, "Gas": 1933.588, "Cement": 303.058, "Flaring": 321.473, "Other": 44.661}, "total": 15503.862}, "1972": {"sectors": {"Coal": 5691.283, "Oil": 7764.705, "Gas": 2052.349, "Cement": 321.256, "Flaring": 346.914, "Other": 48.072}, "total": 16224.579000000002}, "1973": {"sectors": {"Coal": 5860.898, "Oil": 8219.69, "Gas": 2202.723, "Cement": 340.161, "Flaring": 402.186, "Other": 51.627}, "total": 17077.285}, "1974": {"sectors": {"Coal": 5857.693, "Oil": 8099.29, "Gas": 2256.541, "Cement": 340.611, "Flaring": 391.389, "Other": 52.388}, "total": 16997.912}, "1975": {"sectors": {"Coal": 6018.315, "Oil": 8005.122, "Gas": 2241.266, "Cement": 339.876, "Flaring": 336.728, "Other": 47.169}, "total": 16988.476}, "1976": {"sectors": {"Coal": 6226.34, "Oil": 8475.642, "Gas": 2359.009, "Cement": 356.053, "Flaring": 395.431, "Other": 50.017}, "total": 17862.492000000002}, "1977": {"sectors": {"Coal": 6375.023, "Oil": 8767.405, "Gas": 2411.72, "Cement": 372.71, "Flaring": 381.487, "Other": 49.692}, "total": 18358.037}, "1978": {"sectors": {"Coal": 6510.128, "Oil": 9133.723, "Gas": 2541.737, "Cement": 397.889, "Flaring": 390.189, "Other": 51.076}, "total": 19024.742}, "1979": {"sectors": {"Coal": 6799.882, "Oil": 9224.317, "Gas": 2668.065, "Cement": 403.703, "Flaring": 360.159, "Other": 52.464}, "total": 19508.59}, "1980": {"sectors": {"Coal": 6984.99, "Oil": 8912.474, "Gas": 2741.514, "Cement": 406.156, "Flaring": 316.456, "Other": 48.202}, "total": 19409.791999999998}, "1981": {"sectors": {"Coal": 6942.941, "Oil": 8483.404, "Gas": 2763.373, "Cement": 406.189, "Flaring": 237.177, "Other": 46.672}, "total": 18879.755999999998}, "1982": {"sectors": {"Coal": 7066.997, "Oil": 8276.258, "Gas": 2701.499, "Cement": 404.047, "Flaring": 235.583, "Other": 45.361}, "total": 18729.745}, "1983": {"sectors": {"Coal": 7269.239, "Oil": 8214.693, "Gas": 2743.12, "Cement": 413.275, "Flaring": 212.848, "Other": 48.6}, "total": 18901.775}, "1984": {"sectors": {"Coal": 7586.115, "Oil": 8238.706, "Gas": 2972.027, "Cement": 421.117, "Flaring": 186.753, "Other": 52.532}, "total": 19457.249999999996}, "1985": {"sectors": {"Coal": 8144.824, "Oil": 8247.613, "Gas": 3089.7, "Cement": 425.741, "Flaring": 181.449, "Other": 55.537}, "total": 20144.863999999998}, "1986": {"sectors": {"Coal": 8261.466, "Oil": 8490.594, "Gas": 3014.606, "Cement": 441.784, "Flaring": 169.67, "Other": 59.925}, "total": 20438.044999999995}, "1987": {"sectors": {"Coal": 8549.229, "Oil": 8579.333, "Gas": 3281.567, "Cement": 458.382, "Flaring": 163.009, "Other": 74.67}, "total": 21106.189999999995}, "1988": {"sectors": {"Coal": 8836.429, "Oil": 8889.34, "Gas": 3435.978, "Cement": 481.928, "Flaring": 185.629, "Other": 89.452}, "total": 21918.756}, "1989": {"sectors": {"Coal": 8827.798, "Oil": 9037.386, "Gas": 3604.958, "Cement": 492.073, "Flaring": 150.973, "Other": 87.024}, "total": 22200.212000000003}, "1990": {"sectors": {"Coal": 8659.787, "Oil": 9196.439, "Gas": 3790.182, "Cement": 492.522, "Flaring": 256.788, "Other": 336.425}, "total": 22732.143000000004}, "1991": {"sectors": {"Coal": 8574.09, "Oil": 9656.487, "Gas": 3851.52, "Cement": 504.694, "Flaring": 272.16, "Other": 346.639}, "total": 23205.589999999997}, "1992": {"sectors": {"Coal": 8361.174, "Oil": 9154.655, "Gas": 3901.366, "Cement": 525.922, "Flaring": 239.794, "Other": 337.513}, "total": 22520.424}, "1993": {"sectors": {"Coal": 8470.028, "Oil": 9172.321, "Gas": 4007.804, "Cement": 549.567, "Flaring": 232.44, "Other": 317.711}, "total": 22749.871}, "1994": {"sectors": {"Coal": 8513.747, "Oil": 9196.235, "Gas": 4040.174, "Cement": 586.744, "Flaring": 312.927, "Other": 324.772}, "total": 22974.599}, "1995": {"sectors": {"Coal": 8758.441, "Oil": 9283.901, "Gas": 4196.848, "Cement": 620.204, "Flaring": 324.364, "Other": 332.879}, "total": 23516.637000000006}, "1996": {"sectors": {"Coal": 8976.964, "Oil": 9562.137, "Gas": 4381.599, "Cement": 633.559, "Flaring": 348.548, "Other": 330.67}, "total": 24233.477000000003}, "1997": {"sectors": {"Coal": 8927.3, "Oil": 9702.211, "Gas": 4395.058, "Cement": 658.829, "Flaring": 350.78, "Other": 346.144}, "total": 24380.322}, "1998": {"sectors": {"Coal": 8689.001, "Oil": 9821.975, "Gas": 4443.504, "Cement": 656.596, "Flaring": 334.982, "Other": 349.655}, "total": 24295.713000000003}, "1999": {"sectors": {"Coal": 8809.093, "Oil": 10064.188, "Gas": 4586.166, "Cement": 688.047, "Flaring": 328.418, "Other": 361.859}, "total": 24837.771000000004}, "2000": {"sectors": {"Coal": 9156.638, "Oil": 10211.624, "Gas": 4727.823, "Cement": 718.165, "Flaring": 345.576, "Other": 351.657}, "total": 25511.483000000004}, "2001": {"sectors": {"Coal": 9208.429, "Oil": 10283.57, "Gas": 4771.715, "Cement": 750.748, "Flaring": 334.076, "Other": 344.456}, "total": 25692.994}, "2002": {"sectors": {"Coal": 9630.182, "Oil": 10269.353, "Gas": 4913.652, "Cement": 779.004, "Flaring": 323.111, "Other": 350.03}, "total": 26265.332}, "2003": {"sectors": {"Coal": 10466.565, "Oil": 10540.85, "Gas": 5096.196, "Cement": 857.435, "Flaring": 343.439, "Other": 348.206}, "total": 27652.691}, "2004": {"sectors": {"Coal": 10813.392, "Oil": 10924.574, "Gas": 5257.67, "Cement": 895.93, "Flaring": 341.454, "Other": 377.004}, "total": 28610.024}, "2005": {"sectors": {"Coal": 11498.5, "Oil": 11030.305, "Gas": 5376.289, "Cement": 966.776, "Flaring": 346.552, "Other": 380.529}, "total": 29598.951}, "2006": {"sectors": {"Coal": 12136.238, "Oil": 11142.928, "Gas": 5531.006, "Cement": 1047.294, "Flaring": 346.573, "Other": 390.113}, "total": 30594.152000000002}, "2007": {"sectors": {"Coal": 12724.451, "Oil": 11184.312, "Gas": 5736.637, "Cement": 1126.199, "Flaring": 342.25, "Other": 385.405}, "total": 31499.253999999997}, "2008": {"sectors": {"Coal": 13149.669, "Oil": 11143.34, "Gas": 5905.5, "Cement": 1137.397, "Flaring": 333.686, "Other": 380.068}, "total": 32049.66}, "2009": {"sectors": {"Coal": 13003.172, "Oil": 10899.597, "Gas": 5765.684, "Cement": 1170.606, "Flaring": 328.636, "Other": 345.319}, "total": 31513.014}, "2010": {"sectors": {"Coal": 13918.224, "Oil": 11253.694, "Gas": 6205.78, "Cement": 1251.813, "Flaring": 339.741, "Other": 348.421}, "total": 33317.673}, "2011": {"sectors": {"Coal": 14704.223, "Oil": 11310.148, "Gas": 6389.33, "Cement": 1344.747, "Flaring": 356.251, "Other": 375.29}, "total": 34479.989}, "2012": {"sectors": {"Coal": 14867.802, "Oil": 11432.716, "Gas": 6523.143, "Cement": 1377.354, "Flaring": 374.059, "Other": 379.661}, "total": 34954.735}, "2013": {"sectors": {"Coal": 14953.153, "Oil": 11516.626, "Gas": 6573.116, "Cement": 1441.334, "Flaring": 382.017, "Other": 409.574}, "total": 35275.82000000001}, "2014": {"sectors": {"Coal": 15014.883, "Oil": 11561.832, "Gas": 6604.976, "Cement": 1492.451, "Flaring": 383.772, "Other": 407.78}, "total": 35465.693999999996}, "2015": {"sectors": {"Coal": 14655.017, "Oil": 11770.022, "Gas": 6728.989, "Cement": 1440.666, "Flaring": 381.194, "Other": 427.64}, "total": 35403.528}, "2016": {"sectors": {"Coal": 14322.989, "Oil": 11900.264, "Gas": 6914.85, "Cement": 1476.147, "Flaring": 371.508, "Other": 407.072}, "total": 35392.829999999994}, "2017": {"sectors": {"Coal": 14494.168, "Oil": 12085.292, "Gas": 7084.615, "Cement": 1499.947, "Flaring": 384.212, "Other": 426.376}, "total": 35974.60999999999}, "2018": {"sectors": {"Coal": 14762.694, "Oil": 12142.828, "Gas": 7419.413, "Cement": 1546.849, "Flaring": 404.041, "Other": 458.178}, "total": 36734.003}, "2019": {"sectors": {"Coal": 14702.956, "Oil": 12325.908, "Gas": 7574.056, "Cement": 1615.727, "Flaring": 432.392, "Other": 435.527}, "total": 37086.566}, "2020": {"sectors": {"Coal": 14267.035, "Oil": 10932.342, "Gas": 7520.82, "Cement": 1624.052, "Flaring": 400.001, "Other": 413.979}, "total": 35158.229}, "2021": {"sectors": {"Coal": 14969.249, "Oil": 11513.166, "Gas": 7878.698, "Cement": 1666.885, "Flaring": 402.216, "Other": 436.649}, "total": 36866.863}, "2022": {"sectors": {"Coal": 15449.177, "Oil": 11914.912, "Gas": 7758.746, "Cement": 1578.739, "Flaring": 398.871, "Other": 427.327}, "total": 37527.772}, "2023": {"sectors": {"Coal": 15636.373, "Oil": 12278.241, "Gas": 7802.845, "Cement": 1540.286, "Flaring": 411.343, "Other": 424.955}, "total": 38094.043000000005}};
+        const years = [1950, 1951, 1952, 1953, 1954, 1955, 1956, 1957, 1958, 1959, 1960, 1961, 1962, 1963, 1964, 1965, 1966, 1967, 1968, 1969, 1970, 1971, 1972, 1973, 1974, 1975, 1976, 1977, 1978, 1979, 1980, 1981, 1982, 1983, 1984, 1985, 1986, 1987, 1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023];
+        
+        // Export latest data for chatbot
+        const latestYear = years[years.length - 1];
+        window.sectorData = dataByYear[latestYear].sectors;
+        window.sectorPercents = {};
+        Object.entries(window.sectorData).forEach(([k, v]) => {
+            window.sectorPercents[k] = (v / dataByYear[latestYear].total) * 100;
+        });
+        let currentYearIndex = years.length - 1;  // Start with most recent year
+        let currentView = 'absolute';
+        let isPlaying = false;
+        let playInterval = null;
+        
+        // Define contrasting colors for each sector
+        const colors = {
+            'Coal': '#2c3e50',        // Dark blue-gray
+            'Oil': '#e74c3c',         // Red
+            'Gas': '#3498db',         // Blue
+            'Cement': '#95a5a6',      // Gray
+            'Flaring': '#f39c12',     // Orange
+            'Other': '#9b59b6'        // Purple
+        };
+        
+        function updateChart(yearIndex, view) {
+            currentYearIndex = yearIndex;
+            currentView = view;
+            
+            const year = years[yearIndex];
+            const yearData = dataByYear[year];
+            
+            if (!yearData) {
+                console.warn('No data for year:', year);
+                return;
+            }
+            
+            const sectors = Object.keys(yearData.sectors);
+            const values = Object.values(yearData.sectors);
+            const total = yearData.total;
+            const percentages = values.map(v => (v / total) * 100);
+            
+            const sectorColors = sectors.map(s => colors[s] || '#7f8c8d');
+            
+            let data, layout;
+            
+            if (view === 'absolute') {
+                // Bar chart for absolute emissions
+                data = [{
+                    type: 'bar',
+                    x: sectors,
+                    y: values,
+                    marker: {
+                        color: sectorColors,
+                        line: {
+                            color: '#003f5c',
+                            width: 1.5
+                        }
+                    },
+                    hovertemplate: '<b>%{x}</b><br>Emissions: %{y:,.0f} million tonnes<extra></extra>'
+                }];
+                
+                layout = {
+                    title: {
+                        text: `Global CO₂ Emissions by Sector (${year})`,
+                        font: {size: 24, family: 'Roboto Condensed, sans-serif', color: '#003f5c'},
+                        x: 0.5,
+                        xanchor: 'center'
+                    },
+                    xaxis: {
+                        title: 'Sector',
+                        tickfont: {size: 12, family: 'Roboto, sans-serif'},
+                        titlefont: {size: 14, color: '#666'}
+                    },
+                    yaxis: {
+                        title: 'CO₂ Emissions (million tonnes)',
+                        gridcolor: '#f0f0f0',
+                        titlefont: {size: 14, color: '#666'}
+                    },
+                    plot_bgcolor: '#fcfcfc',
+                    paper_bgcolor: '#fcfcfc',
+                    margin: {t: 80, l: 80, r: 40, b: 80},
+                    height: 500,
+                    showlegend: false,
+                    transition: {
+                        duration: 300,
+                        easing: 'cubic-in-out'
+                    }
+                };
+            } else {
+                // Pie chart for percentage share
+                data = [{
+                    type: 'pie',
+                    labels: sectors,
+                    values: percentages,
+                    marker: {
+                        colors: sectorColors,
+                        line: {
+                            color: 'white',
+                            width: 2
+                        }
+                    },
+                    textinfo: 'label+percent',
+                    textposition: 'auto',
+                    hovertemplate: '<b>%{label}</b><br>Share: %{value:.1f}%<br>Emissions: %{customdata:,.0f} Mt<extra></extra>',
+                    customdata: values,
+                    hole: 0.3  // Donut chart style
+                }];
+                
+                layout = {
+                    title: {
+                        text: `Global CO₂ Emissions Share by Sector (${year})`,
+                        font: {size: 24, family: 'Roboto Condensed, sans-serif', color: '#003f5c'},
+                        x: 0.5,
+                        xanchor: 'center'
+                    },
+                    paper_bgcolor: '#fcfcfc',
+                    margin: {t: 80, l: 40, r: 40, b: 40},
+                    height: 500,
+                    showlegend: true,
+                    legend: {
+                        orientation: 'v',
+                        x: 1.05,
+                        y: 0.5,
+                        font: {size: 12}
+                    },
+                    transition: {
+                        duration: 300,
+                        easing: 'cubic-in-out'
+                    }
+                };
+            }
+            
+            Plotly.react('chart', data, layout, {responsive: true});
+            
+            // Update year display and slider
+            document.getElementById('year-display').textContent = year;
+            document.getElementById('year-slider').value = yearIndex;
+            
+            // Update button states
+            document.getElementById('absolute-btn').classList.toggle('active', view === 'absolute');
+            document.getElementById('percentage-btn').classList.toggle('active', view === 'percentage');
+        }
+        
+        // Initialize with most recent year
+        updateChart(currentYearIndex, currentView);
+        
+        // Slider event listener
+        document.getElementById('year-slider').addEventListener('input', function(e) {
+            stopAnimation();
+            updateChart(parseInt(e.target.value), currentView);
+        });
+        
+        // Toggle button event listeners
+        document.getElementById('absolute-btn').addEventListener('click', () => {
+            updateChart(currentYearIndex, 'absolute');
+        });
+        document.getElementById('percentage-btn').addEventListener('click', () => {
+            updateChart(currentYearIndex, 'percentage');
+        });
+        
+        // Play/Pause button
+        document.getElementById('play-button').addEventListener('click', function() {
+            if (isPlaying) {
+                stopAnimation();
+            } else {
+                startAnimation();
+            }
+        });
+        
+        function startAnimation() {
+            isPlaying = true;
+            document.getElementById('play-button').innerHTML = '<i class="fas fa-pause"></i> Pause';
+            
+            // Start from beginning if at the end
+            if (currentYearIndex >= years.length - 1) {
+                currentYearIndex = 0;
+                updateChart(currentYearIndex, currentView);
+            }
+            
+            playInterval = setInterval(() => {
+                currentYearIndex++;
+                if (currentYearIndex >= years.length) {
+                    stopAnimation();
+                    currentYearIndex = years.length - 1;
+                } else {
+                    updateChart(currentYearIndex, currentView);
+                }
+            }, 300);  // Update every 300ms
+        }
+        
+        function stopAnimation() {
+            isPlaying = false;
+            document.getElementById('play-button').innerHTML = '<i class="fas fa-play"></i> Play';
+            if (playInterval) {
+                clearInterval(playInterval);
+                playInterval = null;
+            }
+        }
+    </script>
+</body>
+</html>
+    
